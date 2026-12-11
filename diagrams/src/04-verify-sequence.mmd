@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  participant C as Client · PWA / kiosk
+  participant E as WAF + load balancer
+  participant G as API gateway
+  participant V as Verification service
+  participant L as Liveness / PAD
+  participant I as Inference · ArcFace
+  participant D as pgvector
+  participant A as Audit ledger
+
+  C->>E: POST /v1/verify · nonce + device attestation + frame
+  E->>E: TLS 1.3 terminate · WAF rules · rate limit
+  E->>G: forward · mTLS · X-Request-ID
+  G->>G: JWT + scope + schema + replay check
+  G->>V: verify request
+  V->>L: liveness score
+  L-->>V: live / spoof (APCER)
+  alt spoof or poor quality
+    V->>A: log rejection · reason code
+    V-->>C: 401 liveness_failed · generic message
+  else live and usable
+    V->>I: detect · align 112x112 · embed
+    I-->>V: 512-d embedding
+    V->>D: ANN top-k · cosine · HNSW
+    D-->>V: best match · score · runner-up
+    V->>V: threshold + margin + policy
+    V->>A: append hash-chained event
+    V-->>C: allow / deny + audit id
+  end
+  Note over C,A: p95 budget 800 ms server-side · 400 ms on-device

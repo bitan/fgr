@@ -1,0 +1,69 @@
+flowchart TB
+  subgraph NET["Public internet / campus Wi-Fi"]
+    U1["Student & staff phones"]
+    U2["Admin laptops"]
+  end
+
+  subgraph DMZ["DMZ · 10.20.10.0/24"]
+    FW["Edge firewall + IPS<br/>DDoS scrubbing"]
+    VIP(["VIP 10.20.10.10<br/>keepalived / anycast"])
+    LB1["lb-01<br/>HAProxy + Envoy"]
+    LB2["lb-02<br/>HAProxy + Envoy"]
+    WAF["WAF · OWASP CRS"]
+  end
+
+  subgraph APP["APP VLAN · 10.20.20.0/24 · no inbound from DMZ except 8443"]
+    A1["app-01"]
+    A2["app-02"]
+    A3["app-03 · canary"]
+    WK["worker-01 / 02"]
+    INF["gpu-infer-01<br/>Triton + ArcFace"]
+    RED["redis-01<br/>sentinel"]
+  end
+
+  subgraph DATA["DATA VLAN · 10.20.30.0/24 · deny all inbound"]
+    PG1[("pg-primary")]
+    PG2[("pg-standby<br/>streaming replica")]
+    S3[("minio-01..04<br/>erasure coded")]
+    AUD[("audit WORM")]
+  end
+
+  subgraph GATE["GATE LAN · 10.20.40.0/24 · one per site"]
+    K["Gate kiosk"]
+    EN["Edge node<br/>EdgeFace TFLite"]
+    CAM["Camera"]
+    UPS["UPS + tamper sensor"]
+  end
+
+  subgraph DR["DR site / offsite"]
+    BKP[("Encrypted backup<br/>RPO 24 h")]
+    SNAP[("WAL archive<br/>RPO 15 min")]
+  end
+
+  U1 --> FW
+  U2 --> FW
+  FW --> VIP
+  VIP --> LB1 & LB2
+  LB1 & LB2 --> WAF
+  WAF --> A1 & A2 & A3
+  A1 & A2 --> PG1
+  A1 & A2 --> RED
+  A1 & A2 --> INF
+  A1 & A2 --> S3
+  WK --> PG1
+  PG1 -->|"streaming replication"| PG2
+  PG1 --> SNAP
+  S3 --> BKP
+  EN <-->|"WireGuard + mTLS<br/>batched every 60 s"| A1
+  K --> EN
+  CAM --> K
+  UPS -.-> K
+
+  classDef dmz fill:#FDECEC,stroke:#C53030,color:#12263A
+  classDef app fill:#EAF6EF,stroke:#2E7D5B,color:#12263A
+  classDef data fill:#FFF4E5,stroke:#B7791F,color:#12263A
+  classDef gate fill:#F3EAFB,stroke:#6B46C1,color:#12263A
+  class FW,VIP,LB1,LB2,WAF dmz
+  class A1,A2,A3,WK,INF,RED app
+  class PG1,PG2,S3,AUD,BKP,SNAP data
+  class K,EN,CAM,UPS gate

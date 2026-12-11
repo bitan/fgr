@@ -1,0 +1,31 @@
+flowchart TB
+  STU["Student / staff<br/>phone or gate"]
+  GK["Gatekeeper<br/>handheld console"]
+  ADM["Security & registry<br/>administrator"]
+
+  EDGE["Edge gate node<br/>offline verification"]
+  CORE["Core platform<br/>3-tier web + API"]
+
+  SIS["Student information<br/>system"]
+  IDP["Campus SSO<br/>OIDC / SAML"]
+  SMS["SMS & email<br/>gateway"]
+  NTP["NTP time<br/>source"]
+
+  STU -->|"enrol · verify · appeal"| CORE
+  STU -->|"face + ID at gate"| EDGE
+  GK -->|"override with reason"| CORE
+  GK -->|"manual check"| EDGE
+  ADM -->|"policy · review · audit"| CORE
+
+  CORE <-->|"nightly roster sync"| SIS
+  CORE <-->|"staff login + MFA"| IDP
+  CORE -->|"notifications"| SMS
+  CORE -->|"signed time"| NTP
+  EDGE <-->|"mTLS · batched events"| CORE
+
+  classDef person fill:#E8F1FB,stroke:#2E6DA4,color:#12263A
+  classDef system fill:#EAF6EF,stroke:#2E7D5B,color:#12263A
+  classDef external fill:#FFF4E5,stroke:#B7791F,color:#12263A
+  class STU,GK,ADM person
+  class EDGE,CORE system
+  class SIS,IDP,SMS,NTP external

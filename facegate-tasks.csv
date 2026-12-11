@@ -1,0 +1,50 @@
+Week,Dates,Phase,Task,Deliverable,Owner,Status
+1,19-25 Oct,Requirements,Shadow gate at peak hours and count no-ID cases,Baseline counts and argument minutes,Awel,Not started
+1,19-25 Oct,Requirements,Interview gatekeepers registrar security and students,Stakeholder notes and current-process map,Awel + Bitaniya,Not started
+1,19-25 Oct,Requirements,Draft functional and non-functional requirements,Requirements v0.9,Awel + Raeey,Not started
+2,26 Oct-1 Nov,Requirements,Requirements review and scope freeze,Requirements v1.0 signed,Raeey + Awel,Not started
+2,26 Oct-1 Nov,Requirements,Consent form and privacy notice in local language,Approved consent pack,Bitaniya + Awel,Not started
+2,26 Oct-1 Nov,Requirements,Order edge device camera and lighting kit,Purchase order placed,Mohamed,Not started
+2,26 Oct-1 Nov,Requirements,Book pilot cohort with registrar and 2 gates,150+ students scheduled,Awel + Bitaniya,Not started
+3,2-8 Nov,Prototype,Build detect-align-embed-match pipeline,Working baseline script,Raeey,Not started
+3,2-8 Nov,Prototype,Compare ArcFace w600k_r50 vs buffalo_s on local data,Model comparison table,Raeey + Mohamed,Not started
+3,2-8 Nov,Prototype,Enrol 40-60 students and build the first gallery,Gallery v1 and enrolment tool v0,Bitaniya + Awel,Not started
+3,2-8 Nov,Prototype,Capture held-out test set incl evening and glasses,Test set v1,Bitaniya + Hamdi,Not started
+4,9-15 Nov,Prototype,Score distributions and threshold calibration at FAR=1e-3,Threshold and margin rule,Raeey,Not started
+4,9-15 Nov,Prototype,Passive liveness trial with print and screen attacks,Liveness report v0,Raeey + Mohamed,Not started
+4,9-15 Nov,Prototype,Build failure reason-code taxonomy,Reason-code spec,Hamdi + Raeey,Not started
+4,9-15 Nov,Prototype,Choose edge model by latency vs accuracy,Model decision note,Raeey,Not started
+5,16-22 Nov,Prototype,Gate station UI with Verify Reject Override,Edge app v0,Raeey + Mohamed,Not started
+5,16-22 Nov,Prototype,Backend API with encrypted store and sync queue,Backend v0 and audit log,Raeey + Hamdi,Not started
+5,16-22 Nov,Prototype,Enrolment tool with quality check and dedupe,Enrolment tools v1,Bitaniya + Raeey,Not started
+5,16-22 Nov,Prototype,Dashboard skeleton for verifications overrides and failures,Dashboard v0,Hamdi + Mohamed,Not started
+6,23-29 Nov,Prototype,Mount camera and lighting at gate 1,Gate 1 installed,Mohamed + Awel,Not started
+6,23-29 Nov,Prototype,End-to-end latency measurement at the gate,Latency table p50 and p95,Raeey + Mohamed,Not started
+6,23-29 Nov,Prototype,Offline test one hour outage then resync,Offline test result,Mohamed + Raeey,Not started
+6,23-29 Nov,Prototype,Milestone M2 demo to advisor and gatekeepers,Demo notes and complaint log,Raeey + Awel,Not started
+7,30 Nov-6 Dec,Testing,Accuracy sweep TAR FRR ROC DET EER,TAR/FRR at operating point,Hamdi + Raeey,Not started
+7,30 Nov-6 Dec,Testing,Per-condition breakdown day night glasses veil distance,Conditions table,Hamdi,Not started
+7,30 Nov-6 Dec,Testing,Fairness audit by gender skin tone and glasses,Per-group metric table,Hamdi + Bitaniya,Not started
+7,30 Nov-6 Dec,Testing,Spoof testing APCER and BPCER on attack set,Anti-spoof results,Raeey + Hamdi,Not started
+7,30 Nov-6 Dec,Testing,Robustness tests blur crowd backlight partial face,Robustness notes,Mohamed,Not started
+8,7-13 Dec,Testing,Load test 2 5 10 concurrent and rush simulation,Throughput and queue sim,Mohamed + Raeey,Not started
+8,7-13 Dec,Testing,Security test auth encryption secrets and tamper,security checklist,Raeey,Not started
+8,7-13 Dec,Testing,Usability test with gatekeepers and students,SUS score and timing,Bitaniya + Awel,Not started
+8,7-13 Dec,Testing,Automated regression suite in pytest,CI test suite,Raeey + Hamdi,Not started
+9,14-20 Dec,Testing,Shadow pilot at gate 1 advise only,500+ real attempts logged,Awel + Bitaniya,Not started
+9,14-20 Dec,Testing,Log false accepts false rejects and overrides,Shadow dataset,Hamdi + Bitaniya,Not started
+10,21-27 Dec,Evaluation,Compare metrics vs targets,Evaluation metric sheet,Hamdi + Raeey,Not started
+10,21-27 Dec,Evaluation,Cost-benefit and time-saved analysis,Cost-benefit section,Hamdi + Awel,Not started
+10,21-27 Dec,Evaluation,Privacy and compliance review,Compliance sign-off,Bitaniya + Awel,Not started
+10,21-27 Dec,Evaluation,Go/no-go decision meeting,Decision record,Raeey + Awel,Not started
+11,28 Dec-3 Jan,Iterate,Fix top 3 failure modes and re-run regression,Iteration 2 build,Raeey,Not started
+11,28 Dec-3 Jan,Iterate,Extend enrolment for weak cases and re-enrol poor templates,Updated gallery,Bitaniya + Awel,Not started
+11,28 Dec-3 Jan,Iterate,Re-test anti-spoof after changes,Updated APCER/BPCER,Raeey + Hamdi,Not started
+11,28 Dec-3 Jan,Iterate,Per-gate threshold tuning,Threshold config,Raeey + Mohamed,Not started
+12,4-10 Jan,Iterate,Shadow deploy at gate 2,Two-gate evidence,Mohamed + Awel,Not started
+12,4-10 Jan,Iterate,Gatekeeper SOP and hands-on training,SOP and training session,Awel + Bitaniya,Not started
+12,4-10 Jan,Iterate,Runbook backup/restore and key rotation drill,Runbook and drill log,Raeey + Mohamed,Not started
+12,4-10 Jan,Iterate,Architecture doc model card and API reference,Docs set,Raeey + Hamdi,Not started
+13,11-17 Jan,Handover,Buffer for slippage and final fixes,Buffer used or banked,Raeey,Not started
+13,11-17 Jan,Handover,Final demo with live shadow gate,Demo and defense,Raeey + Awel,Not started
+13,11-17 Jan,Handover,Final report and appendices,Report PDF,Hamdi + Raeey,Not started

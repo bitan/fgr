@@ -1,0 +1,27 @@
+stateDiagram-v2
+  classDef ok fill:#D9EEE3,stroke:#2E7D5B,color:#12263A
+  classDef warn fill:#FCEBD2,stroke:#B7791F,color:#12263A
+  classDef bad fill:#F9D5D5,stroke:#C53030,color:#12263A
+  classDef info fill:#D6E8F8,stroke:#2E6DA4,color:#12263A
+
+  [*] --> ONLINE
+  ONLINE:::ok --> DEGRADED: core unreachable > 5 s
+  DEGRADED:::warn --> ONLINE: core reachable
+  DEGRADED --> OFFLINE: retry budget exhausted
+  OFFLINE:::bad --> OFFLINE: verify against local gallery · read-only
+  OFFLINE --> SYNCING: link restored
+  SYNCING:::info --> ONLINE: queue drained · clocks aligned
+  SYNCING --> REVIEW: conflict or clock skew > 2 min
+  REVIEW:::warn --> ONLINE: operator resolves
+
+  note right of OFFLINE
+    Local encrypted gallery pinned to
+    the last signed model version.
+    Decisions tagged offline = true.
+  end note
+
+  note right of SYNCING
+    Idempotent batches keyed by event UUID.
+    Server wins on template changes;
+    events are never dropped, only replayed.
+  end note

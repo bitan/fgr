@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FaceGate">
+<title>FaceGate - gate</title>
+<link rel="manifest" href="/gate/manifest.webmanifest">
+<link rel="icon" href="/gate/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/gate/icon-192.png">
+<link rel="stylesheet" href="/gate/gate.css?v=2">
+</head>
+<body>
+
+<div id="app">
+
+  <header class="bar">
+    <div class="brand">FaceGate <span>gate</span></div>
+    <div class="bar-right">
+      <span id="who" class="pill">not signed in</span>
+      <button id="settings" class="icon" type="button" aria-label="Gate settings">&#9881;</button>
+    </div>
+  </header>
+
+  <!-- sign in ------------------------------------------------------------ -->
+  <section id="view-signin" class="screen signin">
+    <div class="signin-card">
+      <h1>Gate station</h1>
+      <p class="muted">
+        The gatekeeper signs in once. On a campus deployment this screen is the
+        SSO redirect and the token carries the same identity and role.
+      </p>
+
+      <label>Person id
+        <input id="signin-id" value="22222222-2222-4222-8222-222222222222"
+               spellcheck="false" autocomplete="off">
+      </label>
+      <label>Role
+        <select id="signin-role">
+          <option value="gatekeeper">gatekeeper</option>
+          <option value="security_admin">security_admin</option>
+        </select>
+      </label>
+      <label>Gate / device
+        <input id="signin-device" value="gate-1" spellcheck="false" autocomplete="off">
+      </label>
+
+      <button id="signin-go" class="primary block" type="button">Start the gate</button>
+      <p id="signin-error" class="error hidden"></p>
+
+      <p class="install-note">
+        Install on the phone: Chrome menu &rarr; <strong>Add to Home screen</strong>,
+        or Safari Share &rarr; <strong>Add to Home Screen</strong>. The camera needs
+        HTTPS (or this laptop's localhost).
+      </p>
+    </div>
+  </section>
+
+  <!-- camera ------------------------------------------------------------- -->
+  <section id="view-scan" class="screen scan hidden">
+    <div class="stage">
+      <video id="camera" playsinline muted autoplay></video>
+      <canvas id="snapshot" class="hidden"></canvas>
+      <div class="reticle" aria-hidden="true"></div>
+      <div id="flash" class="flash" aria-hidden="true"></div>
+
+      <div id="camera-off" class="camera-off hidden">
+        <strong>Camera not available</strong>
+        <p id="camera-off-text" class="muted"></p>
+        <button id="camera-retry" class="primary" type="button">Try the camera again</button>
+      </div>
+
+      <div id="prompt" class="prompt hidden"></div>
+      <div id="status" class="status hidden"></div>
+    </div>
+
+    <div class="controls">
+      <button id="scan" class="shutter" type="button" aria-label="Scan face">
+        <span></span>
+      </button>
+      <div id="hint" class="hint">Hold the phone at eye level &middot; tap to scan</div>
+      <button id="flip" class="ghost small" type="button">Flip camera</button>
+    </div>
+  </section>
+
+  <!-- result ------------------------------------------------------------- -->
+  <section id="view-result" class="screen result hidden">
+    <div id="verdict" class="verdict">
+      <div id="verdict-label" class="verdict-label">-</div>
+      <div id="verdict-guidance" class="verdict-guidance"></div>
+    </div>
+
+    <div class="person">
+      <img id="snap" alt="The face just scanned">
+      <div class="person-text">
+        <div id="person-name" class="person-name">-</div>
+        <div id="person-meta" class="muted"></div>
+      </div>
+    </div>
+
+    <div id="chips" class="chips"></div>
+
+    <div class="actions">
+      <button id="allow" class="primary block big" type="button">Allow entry</button>
+      <button id="reject" class="danger block big" type="button">Refuse</button>
+    </div>
+    <button id="rescan" class="ghost block" type="button">Scan the next person</button>
+    <div id="result-error" class="error hidden"></div>
+  </section>
+
+  <!-- override reason sheet ---------------------------------------------- -->
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"
+       aria-labelledby="sheet-title">
+    <div class="sheet-card">
+      <h2 id="sheet-title">Allow without a match</h2>
+      <p class="muted">
+        This is an override. Pick the reason the gate is opening anyway; it is
+        written to the audit chain with your identity.
+      </p>
+      <label>Reason
+        <select id="reason-code"></select>
+      </label>
+      <label>Note
+        <textarea id="reason-note" rows="3"
+                  placeholder="What you saw - answered from here months later"></textarea>
+      </label>
+      <p id="sheet-error" class="error hidden"></p>
+      <button id="reason-confirm" class="primary block" type="button">Record override and allow</button>
+      <button id="reason-cancel" class="ghost block" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+</div>
+
+<script src="/gate/gate.js?v=3"></script>
+</body>
+</html>

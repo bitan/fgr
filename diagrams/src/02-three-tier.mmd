@@ -1,0 +1,48 @@
+flowchart TB
+  subgraph T1["TIER 1 · PRESENTATION · clients only, no business logic"]
+    P1["Student / staff PWA<br/>+ Android APK"]
+    P2["Gate kiosk<br/>Chromium + camera"]
+    P3["Admin & security<br/>console"]
+    P4["Gatekeeper PWA"]
+  end
+
+  subgraph T2["TIER 2 · APPLICATION · stateless, horizontally scaled"]
+    L1["Ingress and load balancing<br/>DNS · HAProxy L4 · Envoy L7 · WAF"]
+    G1["API gateway<br/>JWT · rate limit · schema validation"]
+    S1["Domain services<br/>identity · consent · enrolment<br/>verification · liveness · decision"]
+    I1["Inference<br/>ArcFace ONNX · Triton"]
+    Q1["Async workers<br/>event bus · audit · export · purge"]
+    E1["Gate edge node<br/>EdgeFace TFLite · offline gallery"]
+  end
+
+  subgraph T3["TIER 3 · DATA · private subnet, no internet route"]
+    D1[("PostgreSQL 16<br/>+ pgvector · RLS")]
+    D2[("Object store<br/>encrypted images")]
+    D3[("Redis<br/>cache · sessions")]
+    D4[("Audit ledger<br/>append-only · WORM")]
+    D5["KMS / Vault<br/>keys & secrets"]
+  end
+
+  P1 & P2 & P3 & P4 -->|"HTTPS 443"| L1
+  L1 --> G1 --> S1
+  S1 --> I1
+  S1 --> Q1
+  P1 -.->|"offline mode"| E1
+  P2 -.->|"LAN fallback"| E1
+  E1 <-.->|"mTLS batch sync"| G1
+  S1 --> D1 & D3
+  S1 --> D2
+  I1 --> D1
+  Q1 --> D4
+  D1 & D2 & D4 --> D5
+
+  style T1 fill:#EAF3FC,stroke:#2E6DA4,color:#12263A
+  style T2 fill:#EAF7F0,stroke:#2E7D5B,color:#12263A
+  style T3 fill:#FFF6E9,stroke:#B7791F,color:#12263A
+
+  classDef t1 fill:#D6E8F8,stroke:#2E6DA4,color:#12263A
+  classDef t2 fill:#D9EEE3,stroke:#2E7D5B,color:#12263A
+  classDef t3 fill:#FCEBD2,stroke:#B7791F,color:#12263A
+  class P1,P2,P3,P4 t1
+  class L1,G1,S1,I1,Q1,E1 t2
+  class D1,D2,D3,D4,D5 t3

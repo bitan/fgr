@@ -1,0 +1,35 @@
+flowchart TB
+  subgraph DEV["ANDROID DEVICE · APK is a Capacitor shell around the same PWA"]
+    UI["UI layer<br/>React / Next.js · responsive"]
+    SW["Service worker<br/>offline shell + cache"]
+    CAM["Camera<br/>CameraX plugin / getUserMedia"]
+    Q["Quality gate<br/>face count · blur · pose"]
+    ML["On-device ML<br/>ML Kit detect + EdgeFace TFLite int8"]
+    DB[("Encrypted local DB<br/>SQLCipher · queue + last gallery")]
+    KS["Android Keystore<br/>device-bound keys"]
+    ATT["Play Integrity<br/>+ certificate pinning"]
+    SY["Sync engine<br/>idempotent · exponential backoff"]
+  end
+
+  subgraph SRV["SERVER · tier 2"]
+    API["API gateway"]
+    INF["ArcFace inference<br/>fallback / high assurance"]
+  end
+
+  UI --> CAM --> Q --> ML --> DB
+  UI --> SW
+  ML -->|"embedding only"| SY
+  SY -->|"mTLS batch + attestation token"| API
+  API --> INF
+  KS --> DB
+  ATT --> API
+
+  style DEV fill:#EAF3FC,stroke:#2E6DA4,color:#12263A
+  style SRV fill:#EAF7F0,stroke:#2E7D5B,color:#12263A
+
+  classDef dev fill:#D6E8F8,stroke:#2E6DA4,color:#12263A
+  classDef sec fill:#F9D5D5,stroke:#C53030,color:#12263A
+  classDef srv fill:#D9EEE3,stroke:#2E7D5B,color:#12263A
+  class UI,SW,CAM,Q,ML,DB,SY dev
+  class KS,ATT sec
+  class API,INF srv

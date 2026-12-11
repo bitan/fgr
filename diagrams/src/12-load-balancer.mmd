@@ -1,0 +1,41 @@
+flowchart TB
+  CL["Clients<br/>PWA · APK · kiosk · admin"]
+  DNS["DNS / anycast<br/>TTL 30 s · health-checked"]
+  VIP(["VIP 10.20.10.10:443<br/>keepalived VRRP"])
+  LB["LB pair · active / active<br/>lb-01 · lb-02<br/>HAProxy L4 → Envoy L7"]
+
+  R1["/api/v1/*<br/>least_conn"]
+  R2["/ws/*<br/>ip_hash · sticky"]
+  R3["/internal/infer<br/>least_response_time"]
+  R4["/static/*<br/>cache 1 h"]
+
+  P1["api pool<br/>app-01 · app-02 · app-03"]
+  P2["ws pool<br/>gate consoles"]
+  P3["inference pool<br/>gpu-infer-01 · 02"]
+  P4["static<br/>CDN / object store"]
+
+  H1["/healthz · 2 s<br/>3 fails → eject 30 s"]
+  H2["/readyz<br/>DB + model loaded"]
+  H3["rate limit<br/>20 rps/IP · burst 40"]
+  H4["canary 5% weighted<br/>drain 30 s · retries idempotent"]
+
+  CL --> DNS --> VIP --> LB
+  LB --> R1 & R2 & R3 & R4
+  R1 --> P1
+  R2 --> P2
+  R3 --> P3
+  R4 --> P4
+  P1 --> H1
+  P3 --> H2
+  LB --> H3
+  P4 --> H4
+  LB -.->|"VRRP failover < 1 s"| VIP
+
+  classDef edge fill:#FDECEC,stroke:#C53030,color:#12263A
+  classDef lb fill:#E8F1FB,stroke:#2E6DA4,color:#12263A
+  classDef pool fill:#EAF6EF,stroke:#2E7D5B,color:#12263A
+  classDef pol fill:#FFF4E5,stroke:#B7791F,color:#12263A
+  class CL,DNS,VIP edge
+  class LB,R1,R2,R3,R4 lb
+  class P1,P2,P3,P4 pool
+  class H1,H2,H3,H4 pol

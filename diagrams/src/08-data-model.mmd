@@ -1,0 +1,99 @@
+erDiagram
+  PERSON ||--o{ CONSENT : grants
+  PERSON ||--o{ ENROLMENT : undergoes
+  ENROLMENT ||--|{ FACE_SAMPLE : captures
+  PERSON ||--o{ FACE_TEMPLATE : owns
+  MODEL_VERSION ||--o{ FACE_TEMPLATE : generates
+  PERSON ||--o{ VERIFICATION_EVENT : attempts
+  GATE ||--o{ DEVICE : hosts
+  DEVICE ||--o{ SYNC_BATCH : uploads
+  SYNC_BATCH ||--o{ VERIFICATION_EVENT : carries
+  VERIFICATION_EVENT ||--|| AUDIT_RECORD : logged_as
+  USER_ACCOUNT ||--o{ ENROLMENT : approves
+  DEVICE ||--o{ VERIFICATION_EVENT : captures
+
+  PERSON {
+    uuid id PK
+    string student_no UK
+    string full_name
+    string department
+    string status
+  }
+  CONSENT {
+    uuid id PK
+    uuid person_id FK
+    string policy_version
+    datetime granted_at
+    datetime withdrawn_at
+  }
+  ENROLMENT {
+    uuid id PK
+    uuid person_id FK
+    uuid officer_id FK
+    string state
+    datetime created_at
+  }
+  FACE_SAMPLE {
+    uuid id PK
+    uuid enrolment_id FK
+    string quality_json
+    string object_key
+    datetime purge_after
+  }
+  FACE_TEMPLATE {
+    uuid id PK
+    uuid person_id FK
+    uuid model_version_id FK
+    vector embedding
+    string status
+  }
+  MODEL_VERSION {
+    uuid id PK
+    string name
+    string hash
+    string metrics_json
+    datetime promoted_at
+  }
+  GATE {
+    uuid id PK
+    string name
+    string site
+    string mode
+  }
+  DEVICE {
+    uuid id PK
+    uuid gate_id FK
+    string serial UK
+    string attestation_state
+    datetime last_seen
+  }
+  VERIFICATION_EVENT {
+    uuid id PK
+    uuid person_id FK
+    uuid device_id FK
+    float score
+    float margin
+    string decision
+    bool offline
+    datetime occurred_at
+  }
+  AUDIT_RECORD {
+    uuid id PK
+    uuid event_id FK
+    string prev_hash
+    string hash
+    datetime written_at
+  }
+  USER_ACCOUNT {
+    uuid id PK
+    string email UK
+    string role
+    bool mfa_enabled
+  }
+  SYNC_BATCH {
+    uuid id PK
+    uuid device_id FK
+    int event_count
+    string state
+    datetime received_at
+  }

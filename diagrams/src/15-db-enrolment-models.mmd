@@ -1,0 +1,21 @@
+erDiagram
+  CONSENT ||--o{ ENROLMENT_SESSION : authorises
+  PERSON ||--o{ ENROLMENT_SESSION : attends
+  USER_ACCOUNT ||--o{ ENROLMENT_SESSION : supervised_by
+  ENROLMENT_SESSION ||--|{ ENROLMENT_SAMPLE : captures
+  ENROLMENT_SESSION ||--o{ ENROLMENT_REVIEW : flagged_for
+  PERSON ||--o{ ENROLMENT_REVIEW : about
+  USER_ACCOUNT ||--o{ ENROLMENT_REVIEW : ruled_by
+  IMAGE_ASSET ||--o{ ENROLMENT_SAMPLE : stored_as
+  CRYPTO_KEY ||--o{ IMAGE_ASSET : encrypts
+  CRYPTO_KEY ||--o{ FACE_TEMPLATE : encrypts
+  ENROLMENT_SESSION ||--o{ FACE_TEMPLATE : source_of
+  PERSON ||--o{ FACE_TEMPLATE : owns
+  MODEL_VERSION ||--o{ FACE_TEMPLATE : produced_by
+  MODEL_VERSION ||--o{ MODEL_METRIC : measured_by
+  METRIC_DEFINITION ||--o{ MODEL_METRIC : defines
+  MODEL_VERSION ||--o{ MODEL_DEPLOYMENT : deployed_as
+  DEVICE ||--o{ EDGE_GALLERY : caches
+  FACE_TEMPLATE ||--o{ EDGE_GALLERY : cached_on
+  MODEL_VERSION ||--o{ EDGE_GALLERY : pinned_to
+  DEVICE ||--o{ ENROLMENT_SAMPLE : captured_on

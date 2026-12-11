@@ -1,0 +1,19 @@
+# FaceGate API - demo mode needs only fastapi + pydantic (store=memory).
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+PyJWT==2.10.1
+python-multipart==0.0.20  # frame uploads (/v1/verify/frame)
+
+# Frame path: decode, detect, align, embed (the kiosk path needs none of these)
+numpy>=1.26
+opencv-python-headless>=4.9
+onnxruntime>=1.17
+
+# PostgreSQL mode (FACEGATE_STORE=postgres)
+SQLAlchemy==2.0.36
+psycopg[binary]==3.2.3
+
+# Development and verification
+pytest==8.3.4
+httpx==0.28.1          # fastapi TestClient

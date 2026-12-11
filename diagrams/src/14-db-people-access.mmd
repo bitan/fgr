@@ -1,0 +1,15 @@
+erDiagram
+  FACULTY ||--o{ DEPARTMENT : contains
+  DEPARTMENT ||--o{ PERSON : groups
+  PERSON ||--o{ PERSON_IDENTIFIER : identified_by
+  PERSON ||--o{ PERSON_CONTACT : reachable_at
+  PERSON ||--o{ USER_ACCOUNT : may_have
+  USER_ACCOUNT ||--o{ USER_ROLE : granted
+  ROLE ||--o{ USER_ROLE : in
+  SITE ||--o{ USER_ROLE : scopes
+  USER_ACCOUNT ||--o{ REFRESH_TOKEN : holds
+  SITE ||--o{ GATE : has
+  GATE ||--o{ DEVICE_ASSIGNMENT : hosts
+  DEVICE ||--o{ DEVICE_ASSIGNMENT : assigned_to
+  CONSENT_POLICY ||--o{ CONSENT : versioned_by
+  PERSON ||--o{ CONSENT : grants

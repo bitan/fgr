@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff" id="theme-color">
+<title>FaceGate - enrolment console</title>
+<link rel="icon" type="image/png" href="/gate/icon-192.png">
+<script src="/console/theme.js?v=8"></script>
+<link rel="stylesheet" href="/console/console.css?v=12">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">FaceGate <span class="muted">enrolment console</span></div>
+  <button id="sidebar-close" class="sidebar-close" type="button" aria-label="Close navigation">
+    <span></span><span></span>
+  </button>
+  <div class="side-label">Workspace</div>
+  <nav class="tabs">
+    <button class="tab is-active" data-view="enrol" type="button">Enrolment</button>
+    <button class="tab" data-view="queue" type="button">Review queue
+      <span id="queue-count" class="badge hidden">0</span></button>
+    <button class="tab" data-view="live" type="button">Live</button>
+  </nav>
+  <div class="who">
+    <span id="who-label" class="muted">not signed in</span>
+    <button id="sign-out" class="ghost hidden" type="button">Sign out</button>
+  </div>
+  <div class="side-foot"><span class="status-dot"></span> local · v1</div>
+</header>
+
+<div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+<main>
+
+  <div class="main-bar">
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="true">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="main-bar-title">Enrolment console</span>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle theme">
+      <span class="theme-track"><span class="theme-knob"></span></span>
+    </button>
+  </div>
+
+  <!-- sign in -->
+  <section id="view-signin" class="card narrow">
+    <h1>Sign in</h1>
+    <p class="muted">
+      In dev the API trusts identity headers, so an officer signs in with their
+      own person id. Behind the campus IdP this screen is replaced by the SSO
+      redirect and the token carries the same two claims.
+    </p>
+    <label>Person id
+      <input id="signin-person" value="22222222-2222-4222-8222-222222222222" spellcheck="false">
+    </label>
+    <label>Roles
+      <input id="signin-roles" value="registrar" spellcheck="false">
+    </label>
+    <button id="signin-go" class="primary" type="button">Continue</button>
+    <p id="signin-error" class="error hidden"></p>
+  </section>
+
+  <!-- enrolment -->
+  <section id="view-enrol" class="hidden">
+    <div class="columns">
+
+      <div class="card">
+        <h1>Who is being enrolled</h1>
+        <div class="row">
+          <input id="search-q" placeholder="Name or student number" autocomplete="off">
+          <button id="search-go" class="ghost" type="button">Search</button>
+        </div>
+        <ul id="search-results" class="results"></ul>
+
+        <details id="new-student-box">
+          <summary>Add or find a student</summary>
+          <label>Full name <input id="new-name" autocomplete="off"></label>
+          <ul id="roster-results" class="results"></ul>
+          <label>Student number <input id="new-no" autocomplete="off" placeholder="0248/15"></label>
+          <p class="muted">
+            Start typing a name and pick the student from the register, or type
+            the number from the card and the name fills itself in.
+          </p>
+          <button id="new-go" class="ghost" type="button">Create person</button>
+        </details>
+
+        <div id="person-box" class="person hidden">
+          <div class="person-name" id="person-name"></div>
+          <div class="muted" id="person-meta"></div>
+
+          <div id="consent-box">
+            <h2>Consent on file</h2>
+            <p class="muted">
+              Nothing is enrolled without a consent the student actually signed.
+              The evidence reference is what answers their question six months
+              from now.
+            </p>
+            <label>How it was taken
+              <select id="consent-method">
+                <option value="in_person">In person, signed form</option>
+                <option value="paper">Paper form, brought to the office</option>
+                <option value="portal">Campus portal</option>
+              </select>
+            </label>
+            <label>Form or reference number <input id="consent-ref" placeholder="FORM-1042"></label>
+            <button id="start-session" class="primary" type="button">Start enrolment</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="capture-box">
+        <h1>Photos</h1>
+        <div id="capture-empty" class="muted">
+          Pick a student first. Then drop 20-30 photos of that one person, taken
+          from different angles and in different light.
+        </div>
+
+        <div id="capture-live" class="hidden">
+          <div id="guidance" class="notice hidden"></div>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button">
+            <strong>Drop photos here</strong>
+            <span class="muted">or click to choose - jpg, png, webp</span>
+            <input id="file-input" type="file" accept="image/*" multiple class="hidden">
+            <input id="dir-input" type="file" accept="image/*" multiple webkitdirectory class="hidden">
+          </div>
+          <div class="row">
+            <button id="pick-folder" class="ghost" type="button">Choose a folder</button>
+            <span class="muted" id="upload-status"></span>
+          </div>
+
+          <div class="counters" id="counters"></div>
+
+          <h2>Coverage</h2>
+          <div id="coverage"></div>
+
+          <div id="photos" class="grid"></div>
+
+          <div id="submit-box" class="submit-box">
+            <button id="submit" class="primary" type="button">Submit batch</button>
+            <span class="muted" id="submit-note"></span>
+          </div>
+          <div id="review-note" class="notice hidden"></div>
+          <div id="result" class="notice hidden"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- review queue -->
+  <section id="view-queue" class="hidden">
+    <div class="card">
+      <h1>Review queue</h1>
+      <p class="muted">
+        Batches the pipeline refused to decide alone. The photos themselves purge
+        after 30 days, so everything needed to rule on one is in the evidence
+        below.
+      </p>
+      <div class="row">
+        <button id="queue-refresh" class="ghost" type="button">Refresh</button>
+        <label class="inline"><input id="queue-all" type="checkbox"> show decided</label>
+      </div>
+      <div id="queue" class="queue"></div>
+    </div>
+  </section>
+
+  <!-- live activity -->
+  <section id="view-live" class="hidden">
+    <div class="card">
+      <h1>Enrolled batches</h1>
+      <p class="muted">
+        Every batch the console has captured, newest first. Open the photos to
+        drop a bad shot, rebuild the template with what is left, revoke it, or
+        start a fresh capture for the same person.
+      </p>
+      <div class="row">
+        <button id="batches-refresh" class="ghost" type="button">Refresh</button>
+        <span class="muted" id="batches-status">waiting</span>
+      </div>
+      <div id="live-batches" class="batches"></div>
+    </div>
+
+    <div class="columns live">
+
+      <div class="card">
+        <h1>Live activity</h1>
+        <p class="muted">
+          The audit chain as it is written - enrolments opening and landing,
+          templates being revoked, scans at the gate. Newest first, refreshed
+          every five seconds while this pane is open.
+        </p>
+        <div class="row">
+          <button id="live-refresh" class="ghost" type="button">Refresh</button>
+          <button id="live-pause" class="ghost" type="button" aria-pressed="false">Pause</button>
+          <span class="muted" id="live-status">waiting</span>
+        </div>
+        <div id="live-counters" class="counters"></div>
+        <div id="live-feed" class="feed"></div>
+      </div>
+
+      <div class="card">
+        <h1>Templates revoked</h1>
+        <p class="muted">
+          A revocation is permanent. The template stops matching at the next
+          scan, and the reason it was pulled stays on the chain.
+        </p>
+        <ul id="live-revoked" class="revoked"></ul>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<script src="/console/console.js?v=13"></script>
+</body>
+</html>

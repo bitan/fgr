@@ -1,0 +1,50 @@
+flowchart TB
+  subgraph D["1 · DATA"]
+    direction LR
+    A["Consented campus images<br/>3-5 per identity"]
+    B["Public pretraining<br/>WebFace600K / MS1MV2"]
+    C["Augmentation<br/>pose · light · blur"]
+  end
+
+  subgraph T["2 · FINE-TUNE"]
+    direction LR
+    E["SCRFD detect<br/>align 112x112"]
+    F["Identity-disjoint<br/>train / val / test"]
+    G["ArcFace R50 backbone<br/>buffalo_l / AuraFace"]
+    H["ArcFace + sub-centre<br/>freeze → layer4"]
+    I["Hard-negative<br/>mining"]
+  end
+
+  subgraph V["3 · EVALUATE"]
+    direction LR
+    J["TAR@FAR 1e-3 / 1e-4<br/>ROC · EER · per-group"]
+    K["Threshold + margin<br/>calibrated"]
+    L["PAD · APCER / BPCER"]
+  end
+
+  subgraph S["4 · SHIP & MONITOR"]
+    direction LR
+    M["Export ONNX<br/>+ TFLite int8"]
+    N[("Model registry<br/>version · hash")]
+    O["Canary<br/>5% → 50% → 100%"]
+    P["Drift + false-reject<br/>monitoring"]
+  end
+
+  A --> E
+  B --> G
+  C --> E
+  E --> F --> H
+  G --> H
+  H --> I --> J --> K --> M
+  L --> M
+  M --> N --> O --> P
+  P -.->|"retrain trigger"| A
+
+  classDef data fill:#FFF4E5,stroke:#B7791F,color:#12263A
+  classDef train fill:#E8F1FB,stroke:#2E6DA4,color:#12263A
+  classDef eval fill:#EAF6EF,stroke:#2E7D5B,color:#12263A
+  classDef ship fill:#F3EAFB,stroke:#6B46C1,color:#12263A
+  class A,B,C data
+  class E,F,G,H,I train
+  class J,K,L eval
+  class M,N,O,P ship

@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  participant S as Student · PWA
+  participant G as API gateway
+  participant E as Enrolment service
+  participant Q as Quality service
+  participant I as Inference
+  participant D as pgvector
+  participant R as Registrar
+
+  S->>G: accept consent · versioned + timestamped
+  G->>E: create enrolment session
+  E-->>S: session id + capture guidance
+  loop 3-5 samples
+    S->>E: encrypted frame + capture metadata
+    E->>Q: face count · blur · pose · occlusion · brightness
+    Q-->>E: pass or retry reason
+  end
+  E->>I: embed accepted samples
+  I-->>E: 512-d vectors
+  E->>D: 1:N duplicate search · top-5
+  D-->>E: candidate identities
+  alt duplicate above threshold
+    E->>R: manual adjudication
+  else unique
+    E->>R: approve enrolment
+  end
+  R-->>E: approve / reject
+  E->>D: store averaged template + model version
+  E-->>S: enrolled · raw images purged after 30 days

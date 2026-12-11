@@ -1,0 +1,32 @@
+# Model weights: 288 MB, research licence, fetched per machine.
+models/
+*.onnx
+*.zip
+
+# Secrets
+.env
+backend/.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Generated documents are committed alongside their generators, PDFs included:
+# they are what gets handed in, and a reviewer should not need Word to read them.
+
+# Editors and OS
+~$*.docx
+~$*.xlsx
+.DS_Store
+Thumbs.db
+
+# retained enrolment photos (local image store)
+backend/var/
+
+# generated student register (rebuilt from db/roster.sql; gains person ids at runtime)
+db/roster.sqlite

@@ -1,0 +1,19 @@
+erDiagram
+  SITE ||--o{ DECISION_POLICY : scoped_to
+  MODEL_VERSION ||--o{ DECISION_POLICY : used_by
+  DECISION_POLICY ||--o{ VERIFICATION_EVENT : judges
+  PERSON ||--o{ VERIFICATION_EVENT : subject_of
+  DEVICE ||--o{ VERIFICATION_EVENT : captured_by
+  SYNC_BATCH ||--o{ VERIFICATION_EVENT : carries
+  DEVICE ||--o{ SYNC_BATCH : uploads
+  VERIFICATION_EVENT ||--o| GATE_OVERRIDE : may_be_overridden
+  USER_ACCOUNT ||--o{ GATE_OVERRIDE : decided_by
+  OVERRIDE_REASON ||--o{ GATE_OVERRIDE : explains
+  VERIFICATION_EVENT ||--o| AUDIT_RECORD : recorded_in
+  USER_ACCOUNT ||--o{ AUDIT_RECORD : acts
+  PERSON ||--o{ NOTIFICATION : receives
+  NOTIFICATION_TEMPLATE ||--o{ NOTIFICATION : formats
+  PERSON ||--o{ DATA_SUBJECT_REQUEST : raises
+  USER_ACCOUNT ||--o{ DATA_SUBJECT_REQUEST : handles
+  INCIDENT ||--o{ INCIDENT_EVENT : includes
+  VERIFICATION_EVENT ||--o{ INCIDENT_EVENT : linked_to

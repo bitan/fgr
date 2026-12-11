@@ -1,0 +1,78 @@
+# FaceGate local stack.
+#
+#   docker compose up -d db cache storage     # infrastructure only
+#   docker compose up -d api                  # + the API on :8000
+#   docker compose exec db psql -U facegate -d facegate -f /schema/schema.sql
+#
+# The API defaults to FACEGATE_STORE=memory so nothing is required to demo it.
+# Set FACEGATE_STORE=postgres to use the database below.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: facegate-db
+    environment:
+      POSTGRES_USER: facegate
+      POSTGRES_PASSWORD: facegate
+      POSTGRES_DB: facegate
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db:/schema:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U facegate -d facegate"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  cache:
+    image: redis:7-alpine
+    container_name: facegate-cache
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - cache-data:/data
+
+  storage:
+    image: minio/minio:latest
+    container_name: facegate-storage
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: facegate
+      MINIO_ROOT_PASSWORD: facegate-dev-only
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - storage-data:/data
+
+  api:
+    build: ./backend
+    container_name: facegate-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FACEGATE_ENV: dev
+      FACEGATE_STORE: ${FACEGATE_STORE:-memory}
+      DATABASE_URL: postgresql+psycopg://facegate:facegate@db:5432/facegate
+      FACEGATE_JWT_SECRET: ${FACEGATE_JWT_SECRET:-dev-only-change-me}
+      FACEGATE_THRESHOLD: ${FACEGATE_THRESHOLD:-0.42}
+      FACEGATE_MARGIN: ${FACEGATE_MARGIN:-0.05}
+      FACEGATE_PAD_THRESHOLD: ${FACEGATE_PAD_THRESHOLD:-0.60}
+      FACEGATE_LIVENESS_MODE: ${FACEGATE_LIVENESS_MODE:-strict}
+      FACEGATE_DET_SIZE: ${FACEGATE_DET_SIZE:-480}
+    volumes:
+      # Read-only weights: 288 MB of buffalo_l ONNX, fetched with
+      #   python -m vision.models --download
+      - ./models:/models:ro
+    ports:
+      - "8000:8000"
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+volumes:
+  db-data:
+  cache-data:
+  storage-data:
